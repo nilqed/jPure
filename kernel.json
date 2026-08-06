@@ -1,0 +1,2 @@
+{"argv":["python3","-Xfrozen_modules=off","-m","jpure.jpure", "-f", "{connection_file}"],
+ "display_name":"jPure", "language": "pure"}
