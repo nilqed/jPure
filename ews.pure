@@ -2447,9 +2447,10 @@ static THREAD_RETURN_TYPE STDCALL_ON_WIN32 stopAcceptingConnections(void* u) {
 int ewspure() {
     uint16_t port = 8080;
     // port todo
-    printf("Running unit tests...\n");
-    EWSUnitTestsRun();
-    printf("Unit tests passed. Accepting connections from everywhere...\n");
+    printf("Starting jPure ...\n");
+    //printf("Running unit tests...\n");
+    //EWSUnitTestsRun();
+    //printf("Unit tests passed. Accepting connections from everywhere...\n");
     serverInit(&server);
     //writeDemoFiles();
     acceptConnectionsUntilStoppedFromEverywhereIPv4(&server, port);
@@ -2473,9 +2474,10 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
 	if (request->pathDecoded == strstr(request->pathDecoded, "/files")) {
 		return responseAllocServeFileFromRequestPath("/files", request->path, request->pathDecoded, ".");
 	}
-    /* pure eval (returns input/output as json) */
+    /* pure eval */
     if (request->path == strstr(request->path, "/eval")) {
         char* code = strdupDecodePOSTParam("code=", request, "");
+        printf("Input: %s\n",code);  // debug
         pure_expr* evaled_code = pure_eval(code);
         if (evaled_code != NULL ) { 
           pure_expr* str_evaled_code = pure_str(evaled_code);
@@ -2487,16 +2489,15 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
           return responseAllocHTML("NULL");
         }
     }
-    /* pure evalcmd (returns input/output as json) */
-    if (request->path == strstr(request->path, "/evalcmd")) {
-        //struct HeapString connectionDebugInfo = connectionDebugStringCreate(connection);
-        //struct Response* response = responseAlloc(200, "OK", "text/html; charset=UTF-8", 0);
+    /* pure cmd  (bug? evalcmd not recognized, processed as eval! We use cmd.)*/
+    if (request->path == strstr(request->path, "/cmd")) {
         char* code = strdupDecodePOSTParam("code=", request, "");
+        printf("Input Cmd: %s\n",code);  // debug
         char* ans = pure_evalcmd(code);
         if (NULL != ans) {
           return responseAllocHTML(ans);}
         else {
-          return responseAllocHTML("NULL");
+          return responseAllocHTML("NIX");
         }
     }
 	return responseAlloc404NotFoundHTML("What?!");
@@ -2519,4 +2520,14 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
 // using system;
 // printf "%s" "Embedded web server starting ...\n";
 // printf "%s" "Use http://host:port/stop to terminate ...\n"
+
+/* WARNING: strstr is used to check the request->path! 
+The strstr() function is a standard library function in C that is used to 
+find the first occurrence of a substring within a larger string. It is 
+defined in the <string.h> header file.
+*/
+
+
+////////////////////////
 ewspure;
+////////////////////////

@@ -6,6 +6,7 @@ import requests
 import os
 
 
+icmd = ('bt', 'clear ', 'mem ', 'save ', 'show ')
 
 # Find a free port 
 def get_free_port():
@@ -26,11 +27,6 @@ pid=None
 
 baseurl = 'http://localhost:{0}'.format(htport)
 
-def icmd(code):
-    if code.startswith('show '):
-        return True
-    else:
-        return False
 
 class httpPure():
     """ HTTP <--> Pure communication """
@@ -43,12 +39,17 @@ class httpPure():
     def put(self, code):
         # POST request
         payload = {'code': code }
-        if not icmd(code):
-           r = requests.post(self.url, data=payload)
-        else:
-           r = requests.post(baseurl + '/evalcmd', data=payload)
+        r = requests.post(self.url, data=payload)
         self.output = r.text
+        #r = requests.post(baseurl + '/evalcmd', data=payload)
         #self.output = r.json()['output']
+        return(r)
+        
+    def putcmd(self, code):
+        # POST request
+        payload = {'code': code }
+        r = requests.post(baseurl + '/cmd', data=payload)
+        self.output = r.text
         return(r)
         
 
@@ -72,9 +73,12 @@ class Pure(Kernel):
     def do_execute(self, code, silent, store_history=True, 
       user_expressions=None, allow_stdin=False):
         
-        # send code to ews and get response
-        code = "{0}".format(code)  # todo: more options
-        r = self.server.put(code)
+        if code.startswith(icmd):
+            # send code to ews/cmd and get response
+            r = self.server.putcmd(code)
+        else:
+            # send code to ews/eval and get response
+            r = self.server.put(code) 
        
         if not silent:
             if r.ok and not self.server.output. startswith("(JPURE-ERROR"):
@@ -101,6 +105,7 @@ class Pure(Kernel):
     def do_shutdown(self, restart):
         stopurl = baseurl + '/stop'
         requests.get(stopurl, params={})
+        return {'restart': False}
         
 
 if __name__ == '__main__':
