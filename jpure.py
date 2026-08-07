@@ -6,7 +6,18 @@ import requests
 import os
 
 
+# interactive commands (handled by evalcmd)
 icmd = ('bt', 'clear ', 'mem ', 'save ', 'show ')
+
+
+# reserved keywords
+pure_res = ['case', 'const', 'def', 'else', 'end', 'extern', 'if', 'infix',  
+             'infixl', 'infixr', 'interface', 'let', 'namespace', 'nonfix',
+             'of', 'otherwise', 'outfix', 'postfix', 'prefix', 'private', 
+             'public', 'then', 'type', 'using', 'when', 'with']
+
+# identifiers (code completion)             
+pure_ids = pure_res + []
 
 # Find a free port 
 def get_free_port():
@@ -76,6 +87,8 @@ class Pure(Kernel):
         if code.startswith(icmd):
             # send code to ews/cmd and get response
             r = self.server.putcmd(code)
+        elif code.startswith('quit'):
+            pass
         else:
             # send code to ews/eval and get response
             r = self.server.put(code) 
@@ -102,9 +115,33 @@ class Pure(Kernel):
                 'payload': [],
                 'user_expressions': {}}
 
+    def get_identifier_part(self, code):
+        admissible = "abcdefghijklmnopqrstuvwxyz_!?0123456789"
+        n = len(code)-1
+        while n>=0 and code[n].lower() in admissible: n -= 1
+        return code[n+1:]
+
+
+    def do_complete(self, code, cursor_pos):
+        code = code[:cursor_pos]
+        token = self.get_identifier_part(code)
+        start = cursor_pos - len(token)
+        matches = [id for id in pure_ids if id.startswith(token)]
+        return {'matches': matches,
+                'cursor_start': start,
+                'cursor_end': cursor_pos,
+                'metadata': dict(),
+                'status': 'ok'}
+
+
     def do_shutdown(self, restart):
         stopurl = baseurl + '/stop'
-        requests.get(stopurl, params={})
+        try:
+            r = self.server.putcmd("quit")
+            requests.get(stopurl, params={})
+            pid.terminate() 
+        except:
+            print("Go down anyway ...")
         return {'restart': False}
         
 
