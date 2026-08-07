@@ -2486,7 +2486,7 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
             return responseAllocHTML(ans);}
         }
         else {
-          return responseAllocHTML("NULL");
+          return responseAllocHTML("JPURE-ERROR:eval -> NULL");
         }
     }
     /* pure cmd  (bug? evalcmd not recognized, processed as eval! We use cmd.)*/
@@ -2497,7 +2497,7 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
         if (NULL != ans) {
           return responseAllocHTML(ans);}
         else {
-          return responseAllocHTML("NIX");
+          return responseAllocHTML("JPURE-ERROR:evalcmd -> NULL");
         }
     }
 	return responseAlloc404NotFoundHTML("What?!");

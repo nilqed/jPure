@@ -3,21 +3,22 @@ Jupyter kernel for the Pure language (pure-lang)
 
 :warning: :construction: 
 
-## Prerquisites
-The following items are assumed to be installed (check with command after colon):
+## Prerequisites
+The following items are assumed to be already installed 
+(check with command after colon):
 
-1. `python3`     : python --version
-2. `jupyter`     : jupyter --version
-3. `requests`    : pip3  show requests
-4. `pure`        : pure --version
+1. `python3`     : `  python --version`
+2. `jupyter`     : `  jupyter --version`
+3. `requests`    : `  pip3  show requests`
+4. `pure`        : `  pure --version`
 
 
 ## Installation
 There are three files necessary:
 
-1. `jpure.py`    -- the wrapper kernel (python3)
-2. `ews.pure`    -- the embedded webserver (POPEN in `jpure.py`)
-3. `kernel.json` -- the kernel spec
+1. `jpure.py`    ` -- ` the wrapper kernel (python3)
+2. `ews.pure`    ` -- ` the embedded webserver (POPEN in `jpure.py`)
+3. `kernel.json` ` -- ` the kernel spec
 
 To install them, clone and cd to this repo and either run `./ìnstall.sh` or 
 perform the commands manually:

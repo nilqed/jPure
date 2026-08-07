@@ -9,15 +9,25 @@ import os
 # interactive commands (handled by evalcmd)
 icmd = ('bt', 'clear ', 'mem ', 'save ', 'show ')
 
-
 # reserved keywords
-pure_res = ['case', 'const', 'def', 'else', 'end', 'extern', 'if', 'infix',  
-             'infixl', 'infixr', 'interface', 'let', 'namespace', 'nonfix',
-             'of', 'otherwise', 'outfix', 'postfix', 'prefix', 'private', 
-             'public', 'then', 'type', 'using', 'when', 'with']
+reskwds = """
+case   const      def     else       end     extern     if
+infix  infixl     infixr  interface  let     namespace  nonfix
+of     otherwise  outfix  postfix    prefix  private    public
+then   type       using   when       with
+"""
+
+# macros & infix constructors
+macros = """
+__as__ __break__ __case__ __dir__ __eval__ __file__ 
+__func__ __gensym__ __if__ __ifelse__ __lambda__ __list__ __locals__ 
+__namespace__ __show__ __str__ 
+__trace__ __type__ __when__ __with__
+"""
+
 
 # identifiers (code completion)             
-pure_ids = pure_res + []
+pure_ids = reskwds.split() + macros.split() + []
 
 # Find a free port 
 def get_free_port():
@@ -94,7 +104,7 @@ class Pure(Kernel):
             r = self.server.put(code) 
        
         if not silent:
-            if r.ok and not self.server.output. startswith("(JPURE-ERROR"):
+            if r.ok and not self.server.output.startswith("JPURE-ERROR"):
               if self.server.output.lstrip().startswith('$'):
                 data = dict()
                 data['text/latex'] = self.server.output
