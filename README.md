@@ -1,7 +1,9 @@
 # jPure
-Jupyter kernel for the Pure language (pure-lang)
+Jupyter kernel for the Pure[^3] language (pure-lang)
 
 :warning: :construction: 
+
+![jpure_test](./docs/jpure_test.png)
 
 ## Prerequisites
 The following items are assumed to be already installed 
@@ -45,6 +47,16 @@ After installation try e.g.
    
 choose `jPure` 
 
+## Implementation
+Instead of implementing the kernel in C itself, we use 
+IPython's kernel machinery[^1] and EWS[^2] 
+(a single .h File C Embeddable Web Server) for the
+communication with Pure[^3].
 
 
 :date: 07-AUG-2026
+
+
+[^1]:https://jupyter-client.readthedocs.io/en/stable/wrapperkernels.html
+[^2]:https://github.com/hellerf/EmbeddableWebServer
+[^3]:https://github.com/agraef/pure-lang

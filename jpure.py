@@ -7,7 +7,7 @@ import os
 
 
 # interactive commands (handled by evalcmd)
-icmd = ('bt', 'clear ', 'mem ', 'save ', 'show ')
+icmd = ('bt', 'clear ', 'mem', 'save ', 'show ')
 
 # reserved keywords
 reskwds = """
