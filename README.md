@@ -3,8 +3,6 @@ Jupyter kernel for the Pure[^3] language (pure-lang)
 
 :warning: :construction: 
 
-![jpure_test](./docs/jpure_test.png)
-
 ## Prerequisites
 The following items are assumed to be already installed 
 (check with command after colon):
@@ -39,6 +37,20 @@ perform the commands manually:
     cp -v ./jpure.py $PYUSRSITE/jpure
     cp -v ./ews.pure $PYUSRSITE/jpure
     
+
+### venv
+You can also use a virtual environment of course:
+
+    python3 -m venv myvenv/jpure
+    source myvenv/bin/activate
+    pip3 install jupyter  
+    jupyter kernelspec install ./ --name='jpure' --sys-prefix
+    PYUSRSITE=$(python3 -c "import site; print(site.getsitepackages()[0])")
+    mkdir -p -v $PYUSRSITE/jpure
+    cp -v ./jpure.py $PYUSRSITE/jpure
+    cp -v ./ews.pure $PYUSRSITE/jpure    
+    
+
 ## Start
 After installation try e.g. 
 
@@ -46,6 +58,8 @@ After installation try e.g.
     $ jupyter notebook
    
 choose `jPure` 
+
+![jpure_test](./docs/jpure_test.png)
 
 ## Implementation
 Instead of implementing the kernel in C itself, we use 
