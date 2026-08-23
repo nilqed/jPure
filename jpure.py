@@ -41,7 +41,7 @@ def get_free_port():
 
 # Get new free port
 #htport=str(get_free_port())
-htport = "8080"   ### temporarily
+htport = "8080"   ### temporarily (todo: add args to ews)
 
 # PID of EWS
 pid=None 
@@ -126,7 +126,7 @@ class Pure(Kernel):
                 'user_expressions': {}}
 
     def get_identifier_part(self, code):
-        admissible = "abcdefghijklmnopqrstuvwxyz_!?0123456789"
+        admissible = "abcdefghijklmnopqrstuvwxyz_:0123456789"
         n = len(code)-1
         while n>=0 and code[n].lower() in admissible: n -= 1
         return code[n+1:]
@@ -137,11 +137,34 @@ class Pure(Kernel):
         token = self.get_identifier_part(code)
         start = cursor_pos - len(token)
         matches = [id for id in pure_ids if id.startswith(token)]
+        r = self.server.putcmd('completion_matches ' + token)
+        if r.ok:
+            if not r.text.startswith('JPURE-ERROR'):
+                matches = matches + r.text.split('\n')
         return {'matches': matches,
                 'cursor_start': start,
                 'cursor_end': cursor_pos,
                 'metadata': dict(),
                 'status': 'ok'}
+
+
+    def do_inspect(self, code, cursor_pos, detail_level=0, *args, **kwargs):
+        data = dict()
+        code = code[:cursor_pos]
+        token = self.get_identifier_part(code)
+        r = self.server.putcmd('help_matches ' + token)
+        msg = 'No data from Pure'
+        if r.ok:
+            if not r.text.startswith('JPURE-ERROR'):
+                matches = r.text.split('\n')
+            else:    
+                return {'status' : 'ok', 'found' : False,
+                        'data' :  {}, 'metadata' : {}}
+            ## todo: help_index / show help_matches for the moment 
+            msg = r.text
+        return {'status' : 'ok', 'found' : True,
+                'data' : {'text/plain' : msg}, 'metadata' : {}}
+
 
 
     def do_shutdown(self, restart):

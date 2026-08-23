@@ -26,7 +26,39 @@ pid = Popen(terminal+['pure','-i',ews])
 
 time.sleep(10)
 
+#####
 url = 'http://localhost:8080/eval'
+
 payload = {'code': 'let s="abc"'}
 r = requests.post(url, data=payload)
 print(r.text)
+
+
+####
+url = 'http://localhost:8080/cmd'
+
+payload = {'code': 'completion_matches ' + 'big'}
+r = requests.post(url, data=payload)
+print("completion_matches\n"+r.text)
+print(r.text.split())
+
+payload = {'code': 'help_matches ' + 'bigint'}
+r = requests.post(url, data=payload)
+print("help_matches\n"+r.text)
+print(r.text.split())
+
+payload = {'code': 'help_index ' + 'int'}
+r = requests.post(url, data=payload)
+print("help_index\n"+r.text)
+
+docurl = 'https://agraef.github.io/pure-docs/'
+
+if r.ok:
+    l=r.text.strip().split('docs/')[1]
+    rr = requests.get(docurl+l)
+    print(rr.text)
+    
+    
+
+
+
