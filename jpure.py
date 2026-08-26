@@ -7,7 +7,8 @@ import os
 
 
 # interactive commands (handled by evalcmd)
-icmd = ('bt', 'clear ', 'mem', 'save ', 'show ')
+icmd = ('bt', 'clear ', 'mem', 'save ', 'show ', 'completion_matches ',
+        'help_matches ', 'help_index ')
 
 # reserved keywords
 reskwds = """
@@ -105,12 +106,20 @@ class Pure(Kernel):
        
         if not silent:
             if r.ok and not self.server.output.startswith("JPURE-ERROR"):
-              if self.server.output.lstrip().startswith('$'):
+              if self.server.output.lstrip().startswith('"$'):
                 data = dict()
-                data['text/latex'] = self.server.output
+                texstr = self.server.output.lstrip().strip('"')
+                texstr = texstr.replace('\\\\','\\')
+                data['text/latex'] = texstr
                 # Display LaTeX  // later HTML, MathML ...
                 display = {'data':data, 'metadata':{}}
                 self.send_response(self.iopub_socket, 'display_data', display)
+              elif self.server.output.lstrip().startswith('$'):
+                data = dict()
+                texstr = self.server.output.lstrip()
+                data['text/latex'] = texstr
+                display = {'data':data, 'metadata':{}}
+                self.send_response(self.iopub_socket, 'display_data', display)                 
               else:    
                 stdout = self.server.output
                 stream_content = {'name': 'stdout', 'text': stdout}

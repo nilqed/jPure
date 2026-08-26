@@ -12,6 +12,14 @@ The following items are assumed to be already installed
 3. `requests`    : `  pip3  show requests`
 4. `pure`        : `  pure --version`
 
+Required: Pure 0.71 / LLVM 20+ 
+
+See https://github.com/agraef/pure-lang/pull/44
+
+Older versions may work, however, were not tested. For all versions the
+`runtime.h` is expected to be in `/usr/local/include/pure`, otherwise 
+one has to adjust the path in `ews.pure`!
+
 
 ## Installation
 There are three files necessary:
@@ -42,7 +50,7 @@ perform the commands manually:
 You can also use a virtual environment of course:
 
     python3 -m venv myvenv/jpure
-    source myvenv/bin/activate
+    source myvenv/jpure/bin/activate
     pip3 install jupyter  
     jupyter kernelspec install ./ --name='jpure' --sys-prefix
     PYUSRSITE=$(python3 -c "import site; print(site.getsitepackages()[0])")
