@@ -20,6 +20,9 @@ Older versions may work, however, were not tested. For all versions the
 `runtime.h` is expected to be in `/usr/local/include/pure`, otherwise 
 one has to adjust the path in `ews.pure`!
 
+The `requests` library is a also required, however, it is usually installed
+when installing `jupyter`. Otherwise install it using `pip3`.
+
 
 ## Installation
 There are three files necessary:
@@ -67,13 +70,22 @@ After installation try e.g.
    
 choose `jPure` 
 
+Wait until the `listening` messages appear on the terminal screen before
+entering `Pure` commands into the notebook.
+
+
 ![jpure_test](./docs/jpure_test.png)
+
+   `TAB` -> completion
+   `Shift-TAB` -> inspect
+   
 
 ## Implementation
 Instead of implementing the kernel in C itself, we use 
 IPython's kernel machinery[^1] and EWS[^2] 
 (a single .h File C Embeddable Web Server) for the
-communication with Pure[^3].
+communication with Pure[^3]. Maybe there is a better solution in the future,
+however, it's working well for the moment. 
 
 
 :date: 07-AUG-2026
