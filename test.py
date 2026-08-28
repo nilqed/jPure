@@ -20,9 +20,9 @@ path = os.path.dirname(os.path.abspath(__file__))
 ews = '{0}/ews.pure'.format(path)
 
 terminal = ['gnome-terminal', '--title=jPure', '--']
-pid = Popen(terminal+['pure','-i',ews])
+pid = Popen(terminal+['pure','-i','-x',ews,8080])
 
-#pid = Popen(['pure','-i',ews])
+#pid = Popen(['pure','-i','-x',ews,8080])
 
 time.sleep(10)
 

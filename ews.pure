@@ -1,11 +1,6 @@
 %<
 
-// usage: pure -i ews.pure
-
-// using system;
-// printf "%s" "Embedded web server starting ...\n";
-// printf "%s" "Use http://host:port/stop to terminate ...\n"
-// ewspure;
+// usage: pure -i -x ews.pure port
 
 
 /* EmbeddableWebServer Copyright (c) 2016, 2019, 2020 Forrest Heller, and CONTRIBUTORS (see the end of this file) - All rights reserved.
@@ -2374,7 +2369,7 @@ static void callWSAStartupIfNecessary() {
 static void ignoreSIGPIPE() {
     void* previousSIGPIPEHandler = (void*) signal(SIGPIPE, &SIGPIPEHandler);
     if (NULL != previousSIGPIPEHandler && previousSIGPIPEHandler != &SIGPIPEHandler) {
-        ews_printf("Warning: Uninstalled previous SIGPIPE handler:%p and installed our handler which ignores SIGPIPE\n", previousSIGPIPEHandler);
+        ews_printf("Uninstalled previous SIGPIPE handler:%p\n", previousSIGPIPEHandler);
     }
 }
 
@@ -2386,7 +2381,7 @@ static void printIPv4Addresses(uint16_t portInHostOrder) {
         if (NULL != p->ifa_addr && p->ifa_addr->sa_family == AF_INET) {
             char hostname[256];
             getnameinfo(p->ifa_addr, sizeof(struct sockaddr_in), hostname, sizeof(hostname), NULL, 0, NI_NUMERICHOST);
-            ews_printf("Probably listening on http://%s:%u\n", hostname, portInHostOrder);
+            ews_printf("Listening on http://%s:%u\n", hostname, portInHostOrder);
         }
         p = p->ifa_next;
     }
@@ -2444,9 +2439,7 @@ static THREAD_RETURN_TYPE STDCALL_ON_WIN32 stopAcceptingConnections(void* u) {
 }
 
 /* start function for the server */
-int ewspure() {
-    uint16_t port = 8080;
-    // port todo
+int ewspure(uint16_t port) {
     printf("Starting jPure ...\n");
     //printf("Running unit tests...\n");
     //EWSUnitTestsRun();
@@ -2507,19 +2500,8 @@ struct Response* createResponseForRequest(const struct Request* request, struct 
 %>
 
 // todo:
-// #include "/usr/local/include/pure/runtime.h"    // pure runtime
+// ?? #include "/usr/local/include/pure/runtime.h"  // pure runtime
 
-
-// from Python
-//import requests
-//url = 'http://localhost:8080/form_post_demo'
-//payload = {'name': 'pure', 'message' : 'greetings from python requests ...'}
-//r = requests.post(url, data=payload)
-//print(r.text)
-
-// using system;
-// printf "%s" "Embedded web server starting ...\n";
-// printf "%s" "Use http://host:port/stop to terminate ...\n"
 
 /* WARNING: strstr is used to check the request->path! 
 The strstr() function is a standard library function in C that is used to 
@@ -2529,5 +2511,6 @@ defined in the <string.h> header file.
 
 
 ////////////////////////
-ewspure;
+let port = val $ argv!1;
+ewspure(port);
 ////////////////////////

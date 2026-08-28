@@ -41,8 +41,8 @@ def get_free_port():
         return port
 
 # Get new free port
-#htport=str(get_free_port())
-htport = "8080"   ### temporarily (todo: add args to ews)
+htport=str(get_free_port())
+
 
 # PID of EWS
 pid=None 
@@ -94,24 +94,27 @@ class Pure(Kernel):
 
     def do_execute(self, code, silent, store_history=True, 
       user_expressions=None, allow_stdin=False):
+          
+        r = None
         
         if code.startswith(icmd):
             # send code to ews/cmd and get response
             r = self.server.putcmd(code)
         elif code.startswith('quit'):
-            pass
+            msg = "** Use the menu item: File/Close and Halt\n"
+            stream_content = {'name': 'stdout', 'text': msg}
+            self.send_response(self.iopub_socket, 'stream', stream_content)
         else:
             # send code to ews/eval and get response
             r = self.server.put(code) 
        
-        if not silent:
+        if r and not silent:
             if r.ok and not self.server.output.startswith("JPURE-ERROR"):
               if self.server.output.lstrip().startswith('"$'):
                 data = dict()
                 texstr = self.server.output.lstrip().strip('"')
                 texstr = texstr.replace('\\\\','\\')
                 data['text/latex'] = texstr
-                # Display LaTeX  // later HTML, MathML ...
                 display = {'data':data, 'metadata':{}}
                 self.send_response(self.iopub_socket, 'display_data', display)
               elif self.server.output.lstrip().startswith('$'):
@@ -119,7 +122,13 @@ class Pure(Kernel):
                 texstr = self.server.output.lstrip()
                 data['text/latex'] = texstr
                 display = {'data':data, 'metadata':{}}
-                self.send_response(self.iopub_socket, 'display_data', display)                 
+                self.send_response(self.iopub_socket, 'display_data', display)
+              elif self.server.output.lstrip().startswith('"@HTML'):
+                data = dict()
+                htmlstr = self.server.output.lstrip().strip('"').lstrip('@HTML')
+                data['text/html'] = htmlstr
+                display = {'data':data, 'metadata':{}}
+                self.send_response(self.iopub_socket, 'display_data', display)                
               else:    
                 stdout = self.server.output
                 stream_content = {'name': 'stdout', 'text': stdout}
@@ -196,6 +205,6 @@ if __name__ == '__main__':
     ews = '{0}/ews.pure'.format(path)
     terminal = ['gnome-terminal', '--title=jPure', '--'] 
     
-    pid = Popen(terminal+['pure','-i',ews])
+    pid = Popen(terminal+['pure','-i','-x',ews,htport])
     
     IPKernelApp.launch_instance(kernel_class=Pure)
